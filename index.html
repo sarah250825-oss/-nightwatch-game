@@ -1,0 +1,72 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>凌晨 02:17 · 夜班</title>
+<script>if(new URLSearchParams(location.search).has('m'))location.replace('album.html'+location.search)</script>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#071115;color:#e8ede7;font:15px system-ui;overflow:hidden}canvas,#hud,#cover{position:fixed;inset:0;width:100%;height:100%}#cover{background:linear-gradient(90deg,#031013ed,transparent 105%),linear-gradient(0deg,#030b0fc9,transparent);display:flex;align-items:center;padding:6vw;overflow:auto;touch-action:pan-y}article{max-width:440px;margin:auto 0}b,a{color:#ff9973;letter-spacing:3px;font:14px monospace}h1{font:700 clamp(52px,10vw,108px)/1 monospace;letter-spacing:-6px;margin:18px 0}p{line-height:1.8;color:#c0d1d3}button{font:inherit;color:white;border:1px solid #abc7ca60;background:#091618aa;padding:13px 18px;border-radius:6px;cursor:pointer}#go{background:#ff986d;color:#141919;font-weight:bold;margin-right:16px}#hud{box-shadow:inset 0 0 100px #0009;pointer-events:none}#hud>*{position:absolute}#hud button,#joy{pointer-events:auto}#task{top:5%;left:5%;background:#051015bc;padding:10px;border-left:3px solid coral}#use{bottom:8%;right:5%}#light{right:5%;bottom:calc(8% + 58px)}#run{right:5%;bottom:calc(8% + 116px)}#pause{right:5%;top:5%;padding:9px}#joy{left:6%;bottom:8%;width:108px;height:108px;border-radius:100%;background:#aacccc1f;border:1px solid #fff5}i{display:block;margin:32px;width:42px;height:42px;background:#d9efef88;border-radius:100%}#tip{left:50%;top:58%;transform:translateX(-50%);text-align:center;text-shadow:0 1px 4px black}#dot{top:50%;left:50%;width:5px;height:5px;background:white;border-radius:100%}[hidden]{display:none!important}@media(max-height:480px){h1{font-size:48px;margin:6px 0}#cover{padding:3vw}p{margin:8px 0;font-size:13px}}
+</style>
+<canvas></canvas><div id=hud hidden><div id=task></div><button id=pause>Ⅱ</button><div id=dot></div><div id=tip></div><div id=joy><i></i></div><button id=run>按住跑</button><button id=light>手电 F</button><button id=use>互动 E</button></div>
+<div id=cover><article><b id=tag>夜巡　/　01　深夜办公室</b><h1 id=head>02:17</h1><p id=desc>整层楼只剩你一个人。<br>桌上的对讲机却传来一句话。<br>「拿上手电，去档案室取钥匙。别让它跟回来。」</p><p>左侧摇杆移动，滑动屏幕转向，靠近物品互动。<br>电脑用 WASD 移动，拖动转向，Shift 跑，E 互动，F 照明。建议开启声音。</p><button id=go>进入夜班 →</button><a href="album.html">旧版 · 异常相册</a></article></div>
+<script src=three.js></script><script>
+const $=id=>document.getElementById(id),T=window.THREE,cv=document.querySelector('canvas')
+let renderer
+try{renderer=new T.WebGLRenderer({canvas:cv,antialias:true})}catch(e){$('desc').textContent='此浏览器无法启动 WebGL，请使用支持硬件加速的浏览器，或进入旧版。';$('go').hidden=true;throw e}
+const world=new T.Scene(),cam=new T.PerspectiveCamera(69,1,.04,55),P=cam.position
+function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,1.45));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+resize();onresize=resize;world.background=new T.Color(0x08141a);world.fog=new T.FogExp2(0x09171a,.055);world.add(cam,new T.HemisphereLight(0xb0d4e4,0x484252,.93))
+const solids=[],cube=new T.BoxGeometry(),mats={},D=Math.hypot
+function box(x,y,z,w,h,d,k,solid=false,parent=world){let m=typeof k=='object'?k:mats[k]??=new T.MeshLambertMaterial({color:k});let a=new T.Mesh(cube,m);a.scale.set(w,h,d);a.position.set(x,y,z);parent.add(a);if(solid)solids.push(a);return a}
+function lit(color){return new T.MeshBasicMaterial({color})}
+function lamp(x,y,z,k,n,r){let l=new T.PointLight(k,n,r);l.position.set(x,y,z);world.add(l);return l}
+function sign(x,y,z,str,k='#c9fff4'){let a=document.createElement('canvas');a.width=512;a.height=128;let g=a.getContext('2d');g.fillStyle='#122126';g.fillRect(0,0,512,128);g.fillStyle=k;g.textAlign='center';g.font='bold 66px sans-serif';g.fillText(str,256,87);box(x,y,z,2.2,.55,.035,new T.MeshBasicMaterial({map:new T.CanvasTexture(a)}))}
+box(0,-.1,0,20,.2,24,0x38454b);box(0,3.55,0,20,.1,24,0x394549)
+for(let j=-12;j<=12;j+=2){box(0,.002,j,20,.004,.02,0x111a1d);if(Math.abs(j)<11)box(j,.002,0,.02,.004,24,0x111a1d)}
+function wall(x,z,w,d){box(x,1.75,z,w,3.5,d,0x43555a,true);box(x,.68,z,w+.03,1.36,d+.03,0x193336);box(x,1.36,z,w+.04,.05,d+.04,0x999579)}
+wall(0,12,20,.2);wall(0,-12,20,.2);wall(-10,0,.2,24);wall(10,0,.2,24)
+wall(-4,-4,12,.2);wall(7,-4,6,.2);wall(-1,-8,.2,8)
+const door=box(3,1.5,-4,2,3,.17,0x754837,true);box(3,3.25,-4,2,.5,.2,0x263035);sign(3,3.17,-3.87,'档案室  07');sign(0,2.25,-3.87,'档案室  →')
+box(-6,1.46,-3.84,2.2,2.92,.11,0x154744);sign(-6,3,-3.73,'EXIT  出口','#76ffb0');box(-6,1.24,-3.71,1.8,.12,.12,0xb8b9a5)
+for(let z of [-1,4,9]){for(let x of [-9.85,9.85]){box(x,2,z,.04,2.2,4,lit(0x244457));for(let i=-2;i<=2;i++)box(x,2,z+i,.08,2.2,.05,0x10191c);for(let i=0;i<10;i++)box(x,2.9-i*.19,z,.09,.04,4,0x15252a)}}
+for(let z of [7,0,-8]){let x=z==-8?4:0;box(x,3.45,z,2.7,.065,.53,lit(0xc9eeef));lamp(x,2.9,z,0xbdf2ff,18,9)}
+lamp(-6,2,-3,0x4bffc5,6,5);let red=lamp(3,2,-3,0xff5532,6,6)
+function desk(x,z){box(x,.81,z,3,.13,1.4,0x916c50,true);for(let a of [-1.3,1.3])box(x+a,.4,z,.15,.8,1.23,0x30363a);box(x,1.34,z-.36,1.12,.68,.1,0x11171b);box(x,1.34,z-.30,1,.55,.02,lit(0x214858));box(x,1,z-.36,.1,.31,.1,0x111111);box(x,.9,z+.25,.75,.045,.23,0x182027);for(let i=0;i<4;i++)box(x-.9,.89+.025*i,z,.4,.023,.5,0xbdbbad)}
+desk(0,5.5);for(let x of [-6,6])for(let z of [1,6])desk(x,z);desk(4,-9)
+for(let x of [.1,8.8])for(let j=0;j<4;j++){box(x,1.3,-6-j*1.4,1,2.6,1.3,0x384446,true);for(let y of [.5,1.2,1.9])box(x+(x>5?-.52:.52),y,-6-j*1.4,.07,.1,.42,0xc2c5b9)}
+const torch=box(.72,1,6,.45,.16,.18,lit(0xffbe68)),key=box(4.8,1,-8.48,.43,.09,.14,lit(0xffda55)),ring=box(4.98,1,-8.48,.16,.2,.12,lit(0xffcf57))
+let beam=new T.SpotLight(0xffefd3,75,17,.46,.68);cam.add(beam,beam.target);beam.target.position.z=-1
+let ghost=new T.Group();world.add(ghost);box(0,1,0,.63,2,.42,0x050505,false,ghost);box(0,2.2,0,.41,.54,.38,0x080808,false,ghost);for(let a of [-1,1]){box(a*.43,1.17,0,.13,1.64,.2,0x050506,false,ghost);box(a*.09,2.23,.2,.05,.035,.03,lit(0xff8044),false,ghost)}
+let phase=0,playing=false,paused=false,yaw=0,pitch=-.16,keys={},sx=0,sz=0,running=false,time=0,trail=[],audio,beat=0,nextStep=0,delay=0,warning=0
+beam.visible=ghost.visible=false;P.set(0,1.58,9)
+function sound(f,len=.15,v=.08){if(!audio)return;let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.45,t+len);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(audio.destination);o.start();o.stop(t+len)}
+function clearInput(){keys={};sx=sz=0;running=false;document.querySelector('i').style.transform=''}
+function stop(win,hold=false){playing=false;paused=hold;clearInput();$('cover').hidden=false;$('hud').hidden=true;$('head').textContent=hold?'暂停':win?'逃出生天':'被发现了';$('desc').textContent=hold?'夜班计时已暂停。':win?'你用了 '+time.toFixed(1)+' 秒逃离办公室。电梯里却多了一串脚步声。':'拿到钥匙后立刻转身，穿过档案室的门，向西侧绿色出口跑。';$('go').textContent=hold?'继续':'重新开始';if(!hold)sound(win?560:71,.85)}
+$('go').onclick=()=>{try{audio??=new AudioContext();audio.resume()}catch{}if(!paused){P.set(0,1.58,9);phase=time=yaw=beat=nextStep=warning=0;pitch=-.16;torch.visible=key.visible=ring.visible=door.visible=true;ghost.visible=beam.visible=false;trail=[]}playing=true;paused=false;$('cover').hidden=true;$('hud').hidden=false;sound(185)}
+$('pause').onclick=()=>stop(false,true);document.onvisibilitychange=()=>{if(document.hidden&&playing)stop(false,true)}
+function near(x,z){return D(P.x-x,P.z-z)<2.25}
+function action(){if(!playing)return
+if(!phase&&near(.72,6)){phase++;torch.visible=false;beam.visible=true;sound(530)}
+else if(phase==1&&near(3,-4)){phase++;door.visible=false;sound(102,.6)}
+else if(phase==2&&near(4.8,-8.48)){phase++;key.visible=ring.visible=false;ghost.visible=true;ghost.position.set(6.9,0,-10.7);trail=[{x:6.7,z:-7},{x:P.x,z:P.z}];delay=3;sound(64,1.6,.19)}
+else if(phase==3&&near(-6,-3.6))stop(true);else{warning=time+1;sound(96)}}
+function light(){if(playing&&phase){beam.visible=!beam.visible;sound(260,.07)}}
+$('use').onclick=action;$('light').onclick=light
+onkeydown=e=>{if(!playing)return;keys[e.code]=true;if(e.repeat)return;if(e.code=='KeyE')action();if(e.code=='KeyF')light();if(e.code=='Escape')stop(false,true)}
+onkeyup=e=>keys[e.code]=false;onblur=clearInput
+function drag(el,move,end){let id,x,y;el.onpointerdown=e=>{if(!playing||id!=null)return;id=e.pointerId;el.setPointerCapture(id);x=e.clientX;y=e.clientY;move(e,0,0)};el.onpointermove=e=>{if(e.pointerId===id){move(e,e.clientX-x,e.clientY-y);x=e.clientX;y=e.clientY}};el.onlostpointercapture=()=>{id=null;end()}}
+drag(cv,(e,x,y)=>{yaw-=x*5/Math.min(innerWidth,850);pitch=Math.max(-1.25,Math.min(1.2,pitch-y*.004))},()=>{})
+drag($('joy'),e=>{let r=$('joy').getBoundingClientRect(),x=e.clientX-r.left-54,y=e.clientY-r.top-54,a=Math.max(35,D(x,y));sx=x/a;sz=y/a;document.querySelector('i').style.transform='translate('+sx*35+'px,'+sz*35+'px)'},clearInput)
+drag($('run'),()=>running=true,()=>running=false)
+function blocked(x,z){return solids.some(a=>a.visible&&Math.abs(a.position.x-x)<a.scale.x/2+.29&&Math.abs(a.position.z-z)<a.scale.z/2+.29)}
+function tick(dt){
+time+=dt;let x=sx+(keys.KeyD?1:0)-(keys.KeyA?1:0),z=sz+(keys.KeyS?1:0)-(keys.KeyW?1:0),fast=running||keys.ShiftLeft||keys.ShiftRight,v=(fast?5.4:3.5)*dt/Math.max(1,D(x,z)),a=Math.cos(yaw),b=Math.sin(yaw)
+let nx=P.x+(a*x+b*z)*v,nz=P.z+(a*z-b*x)*v
+if(!blocked(nx,P.z))P.x=nx;if(!blocked(P.x,nz))P.z=nz
+if((x||z)&&time>nextStep){sound(115,.12,.055);nextStep=time+(fast?.28:.45)}
+let t=[[.72,6,'拿起桌上的手电'],[3,-4,'打开档案室的门'],[4.8,-8.48,'拿起金色钥匙'],[-6,-3.6,'开启绿色出口']][phase],angle=Math.atan2(P.x-t[0],P.z-t[1])-yaw,close=near(t[0],t[1])
+$('task').textContent=(close?'◎':'↑↖←↙↓↘→↗'[(Math.round(angle*4/Math.PI)%8+8)%8])+' '+t[2]+' · '+Math.ceil(D(P.x-t[0],P.z-t[1]))+'m'
+$('tip').textContent=close?'点击互动 / E':warning>time?'再靠近目标一点':phase===3?'它在追你！':''
+$('use').style.background=close?'#af4828':'#091618aa'
+if(phase==3){let G=ghost.position,r=trail.at(-1);if(!r||D(r.x-P.x,r.z-P.z)>.16)trail.push({x:P.x,z:P.z})
+if((delay-=dt)<0&&trail.length){let p=trail[0],u=p.x-G.x,w=p.z-G.z,d=D(u,w),m=Math.min(1,dt*3.65/(d||1));G.x+=u*m;G.z+=w*m;if(d<.1)trail.shift()}
+ghost.lookAt(P.x,0,P.z);let dist=D(G.x-P.x,G.z-P.z);if(time>beat){sound(74,.26,.16);beat=time+Math.min(.78,.22+dist*.06)}if(dist<.85&&delay<0)stop(false)
+}}
+let last=performance.now();function loop(now){let dt=Math.min(.06,(now-last)/1000);last=now;if(playing)tick(dt);cam.rotation.set(pitch,yaw,0,'YXZ');red.intensity=phase==3?10+8*Math.sin(now*.009):6;renderer.render(world,cam);requestAnimationFrame(loop)}requestAnimationFrame(loop)
+</script></html>
