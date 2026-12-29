@@ -1,0 +1,67 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>夜巡 · 异常相册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#192729,#080d0f 80%);min-height:100vh;color:#e6ece5;font:15px system-ui}main{width:min(94%,850px);margin:auto;padding:24px 0}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:9px}header{letter-spacing:3px;color:#adbfba;font:13px monospace}b{color:#ff936c}h1{font: bold clamp(34px,6vw,58px) serif;letter-spacing:6px;margin:24px 0 8px}p{color:#b6c5c3;line-height:1.6;margin:8px 0 18px}canvas{display:block;width:100%;touch-action:manipulation;cursor:crosshair}section{position:relative;border:1px solid #485552;overflow:hidden;border-radius:8px;background:#111}aside{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 55px #0009;background:repeating-linear-gradient(transparent 0 3px,#0001 4px);padding:15px;font:13px monospace;letter-spacing:2px;text-shadow:0 1px 4px black}button{cursor:pointer;border:1px solid #394948;color:#cddad5;background:#152021;border-radius:7px;padding:13px;font:inherit}button:hover,.on{color:#ffad88;border-color:#dc815f}nav{margin:14px 0}nav button{flex:1}footer button:first-child{background:#ff946a;color:#20140f;font-weight:bold;flex:2}footer button{flex:1}small{display:block;color:#95a8a6;margin-top:15px;line-height:1.7}textarea{width:100%;background:#192224;color:white;margin-top:10px} [hidden]{display:none} @media(max-width:550px){button{padding:13px 4px;font-size:14px}main{padding:19px 0}canvas{min-height:260px;object-fit:fill}aside{padding:8px}}
+</style>
+<main><header><span><b>●</b> NIGHT WATCH　/　夜巡</span><span id=clock>02:17:00</span></header>
+<h1 id=title>异常相册</h1><p id=msg>山里这间屋子已经空了七年。今晚，谁开的灯？</p>
+<section><canvas width=960 height=640></canvas><aside id=rec>CAM 01</aside></section>
+<nav id=menu><button onclick="scene(0)">林间木屋</button><button onclick="scene(1)">雾海灯塔</button><button onclick="file.click()">＋ 我的照片</button></nav>
+<input hidden id=file type=file accept="image/*">
+<footer><button id=start>开始夜巡 →</button><button id=share>分享挑战</button></footer>
+<textarea hidden readonly id=link></textarea><small id=info></small></main>
+<script>
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),c=cv.getContext('2d'),menu=$('menu'),file=$('file'),btn=$('start'),sh=$('share'),link=$('link'),info=$('info'),msg=$('msg'),ttl=$('title')
+let mode,photo,base,seed,playing=false,n,life,t,spots,hit,score,rand,prev=false,finished=false
+let q=new URLSearchParams(location.search),challenge=+q.get('s')>>>0
+function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+function rect(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h)}
+function circle(x,y,r,k){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=k;c.fill()}
+function poly(k,...a){c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.fillStyle=k;c.fill()}
+function glow(x,y,r,k){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,k);g.addColorStop(1,'transparent');rect(x-r,y-r,2*r,2*r,g)}
+function draw(){
+seed=748;let R=random,g=c.createLinearGradient(0,0,0,640);['#102431','#486775','#a9bbb2','#344f55','#071217'].forEach((v,i)=>g.addColorStop(i/4,v));rect(0,0,960,640,g)
+if(mode==2){let a=Math.min(960/photo.width,640/photo.height);c.drawImage(photo,(960-photo.width*a)/2,(640-photo.height*a)/2,photo.width*a,photo.height*a);rect(0,0,960,640,'#06172640')}
+else{
+for(let i=0;i<340;i++)circle(R()*960,R()*250,R()*1.3,'#fff7')
+glow(340,142,260,'#daf6eb99');circle(340,142,55,'#d8e6dd')
+for(let i=0;i<80;i++)rect(R()*960,R()*300,R()*340,R()*9,'#51697418')
+function tree(x,y,h,k){rect(x-h*.012,y-h,h*.024,h,k);for(let j=0;j<70;j++){let d=R()*.9,w=h*(.02+d*.17)*R();poly(k,x,y-h+d*h-h*.06,x+w,y-h+d*h+h*.11,x-w*.9,y-h+d*h+h*.08)}}
+if(!mode){
+for(let j=0;j<3;j++)for(let i=0;i<65;i++)tree(R()*960,370+j*56,60+R()*240,['#526b70','#304c53','#1a3238'][j])
+rect(0,462,960,178,'#102329');poly('#445456',540,460,590,460,450,640,190,640)
+rect(423,333,317,145,'#172126');for(let i=0;i<17;i++)rect(423,335+i*8,317,5,'#263236')
+rect(652,221,27,78,'#172229');poly('#10191e',386,345,496,228,669,228,770,345);poly('#34454a',400,345,496,243,589,345)
+rect(466,374,57,104,'#091417');circle(511,431,3,'#dba579')
+for(let x of [560,658]){glow(x+21,397,98,'#ff883765');rect(x,366,49,62,'#11191b');for(let i=0;i<4;i++)rect(x+4+i%2*22,370+Math.floor(i/2)*28,19,25,'#ffbd76')}
+for(let x of [20,125,871,955])tree(x,570,480+R()*280,'#08161b')
+}else{
+rect(0,405,960,235,'#193640');for(let i=0;i<1900;i++){let x=R()*960,y=405+R()*235;rect(x,y,R()*65,2,Math.abs(x-315)<R()*130?'#bfdfdf66':'#86b9b72b')}
+poly('#112327',380,540,550,431,735,397,960,456,960,640,520,640)
+poly('#b2b9ad',618,202,671,202,700,448,588,448);poly('#364851',649,202,671,202,700,448,659,448)
+for(let y of [244,344]){let a=(y-202)*.12;poly('#753f39',618-a,y,671+a,y,676+a,y+40,613-a,y+40);rect(630,y+9,12,23,'#11191b')}
+rect(599,192,90,12,'#15252c');rect(614,140,60,52,'#ffb866');poly('#102127',599,140,644,102,689,140);glow(644,166,155,'#ffb05999');poly('#ffe3ab33',617,148,0,190,0,355,617,184)
+}
+for(let i=0;i<4700;i++){let x=R()*960,y=480+R()*160;if(!mode||x>570)rect(x,y,R()*15,2,'#080e1660')}
+}
+let data=c.getImageData(0,0,960,640);for(let i=0;i<data.data.length;i+=4){let v=R()*19-9;for(let j=0;j<3;j++)data.data[i+j]+=v}c.putImageData(data,0,0);base=data
+}
+function scene(m){mode=m;playing=finished=false;link.hidden=false;link.hidden=true;menu.hidden=false;draw();[...menu.children].forEach((b,i)=>b.className=i==m?'on':'');ttl.textContent='异常相册';msg.textContent=['山里这间屋子已经空了七年。今晚，谁开的灯？','灯塔最后的值班记录里，只有一句「别看海面」。','照片已在本机载入。仔细看，有东西会混进来。'][m];$('rec').textContent='CAM 0'+(m+1);btn.textContent='开始夜巡 →';btn.onclick=begin;sh.textContent='分享挑战';sh.onclick=shareGame;info.textContent='每轮点击一处新出现的异常，共 5 轮，只有 3 次误触机会。照片仅在本机处理。'}
+file.onchange=async()=>{if(!file.files[0])return;try{let p=await createImageBitmap(file.files[0]);photo=p;scene(2)}catch{msg.textContent='无法读取，请换一张 JPG 或 PNG 照片。'}file.value=''}
+function begin(){playing=true;finished=false;prev=false;menu.hidden=link.hidden=true;n=0;life=3;rand=challenge||Math.floor(Math.random()*99999999)+1;seed=rand;t=Date.now();btn.textContent='按住查看原图';btn.onclick=null;sh.textContent='退出';sh.onclick=()=>scene(mode);info.textContent='点击画面中多出来的东西。查看原图时计时继续。';next()}
+function next(){let w=mode==2?Math.min(960,640*photo.width/photo.height):960,h=mode==2?Math.min(640,960*photo.height/photo.width):640;hit=[480+(random()-.5)*Math.max(0,w-130),320+(random()-.5)*Math.max(0,h-130)];ttl.textContent='夜巡 0'+(n+1)+' / 05';msg.textContent=['有谁在看你？','那只手留下了什么？','有人来了。','墙上多了一个记号。','最后一次，找到那张脸。'][n];paint()}
+function paint(){c.putImageData(base,0,0);if(prev)return;let [x,y]=hit;c.save();c.translate(x,y);glow(0,0,74,'#03080cbd');let k='#d4d4bcbd',d='#050a0ded'
+if(n==0){for(let a of [-19,19]){circle(a,0,9,k);circle(a,1,5,d)}}
+if(n==1){c.rotate(-.35);circle(0,10,21,'#ad4339de');for(let i=0;i<5;i++)rect(i*10-23,-28+Math.abs(i-2)*6,7,36,'#bc5142cc')}
+if(n==2){circle(0,-26,15,d);poly(d,-29,48,-16,-10,0,-19,16,-10,29,48);circle(4,-27,2,k)}
+if(n==3){c.rotate(.24);rect(-4,-38,8,76,k);rect(-24,7,48,7,k)}
+if(n==4){c.scale(.77,1);circle(0,0,36,k);for(let a of [-14,14])circle(a,-8,8,d);circle(0,17,9,d)}
+c.restore();$('rec').textContent='● REC　'+'◆ '.repeat(life)}
+btn.onpointerdown=e=>{if(playing){btn.setPointerCapture(e.pointerId);prev=true;paint()}}
+btn.onlostpointercapture=()=>{if(playing){prev=false;paint()}}
+btn.oncontextmenu=e=>e.preventDefault()
+cv.onclick=e=>{if(!playing||prev)return;let r=cv.getBoundingClientRect();if(Math.hypot(e.offsetX*960/r.width-hit[0],e.offsetY*640/r.height-hit[1])<62){if(++n<5)return next()}else if(--life){paint();msg.textContent='这里没有异常。还可以误触 '+life+' 次。';return}
+playing=false;finished=true;score=((Date.now()-t)/1000).toFixed(1);ttl.textContent=n==5?'平安归来':'信号中断';msg.textContent='发现 '+n+'/5 处异常 · 用时 '+score+' 秒'+(n==5?'。天亮了。':'。红圈里藏着你错过的东西。');c.strokeStyle='#ff9066';c.lineWidth=4;c.beginPath();c.arc(...hit,63,0,7);c.stroke();btn.textContent='再玩一局';btn.onclick=begin;menu.hidden=false;sh.textContent='分享挑战';sh.onclick=shareGame;info.textContent='分享给好友，挑战相同的异常位置。'}
+setInterval(()=>{if(playing)$('clock').textContent=((Date.now()-t)/1000).toFixed(1)+' s'},100)
+async function shareGame(){let url=location.origin+location.pathname+'?m='+mode+'&s='+(finished?rand:challenge|| (challenge=Math.floor(Math.random()*99999999)+1));link.value='夜巡 · '+(finished?'我用 '+score+' 秒找到了 '+n+'/5 处异常，':'')+'你能找到几处？'+(mode==2?'请另选同一张照片。':'')+' '+url;link.hidden=false;link.select();info.textContent='长按复制挑战文字，粘贴到微信。'+(mode==2?'链接不含照片。':'');try{await navigator.clipboard.writeText(link.value);info.textContent='已复制，可粘贴到微信。链接不含个人照片。'}catch{}}
+scene(q.get('m')=='1'?1:0);if(q.get('m')=='2'){msg.textContent='好友发来了私人场景挑战，请选择同一张照片。';btn.textContent='选择照片';btn.onclick=()=>file.click()}
+</script></html>
